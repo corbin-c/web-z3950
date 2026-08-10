@@ -23,7 +23,6 @@ let getFileName = (parameters) => {
   return encodeURIComponent(filename);
 }
 let yaz_binding = (response,parameters) => {
-  response.writeHead(200, {"Content-Type": "text/plain; charset=utf-8"});
   let output = getFileName(parameters);
   parameters.isbn = parameters.isbn.split(",")
   parameters.query = parameters.isbn.map(e => {
@@ -36,7 +35,7 @@ let yaz_binding = (response,parameters) => {
   const yaz = exec(cmd, {shell: "/bin/bash", stdio: "ignore"},
      async (err,stdout,stderr) => {
       if (err) {
-        console.error(err);
+        errorHandler(err, response);
         return;
       }
       let empty = [];
