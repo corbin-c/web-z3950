@@ -2,7 +2,7 @@
 
 An HTTP-to-Z39.50 gateway — a minimal Node.js proof-of-concept that bridges HTTP requests to the [Z39.50](https://www.niso.org/publications/ansiniso-z3950-2003-s2014) library catalog protocol using IndexData's `yaz-client` CLI tool.
 
-A demo of this service was previously hosted at <https://web-z3950.herokuapp.com/>.
+A containerized Node.js service exposing Z39.50 library catalogue search through a simple HTTP API. Originally deployed on Heroku, the service was later packaged as a reproducible Docker image for portable deployment.
 
 ## Table of Contents
 
@@ -42,14 +42,14 @@ The project is intentionally minimal:
 
 ## Files
 
-| File | Description |
-|------|-------------|
-| `main.js` | HTTP server and Z39.50 binding logic |
-| `demo.html` | Client-side demo page with batch ISBN lookup form |
-| `style.css` | Stylesheet for the demo page |
-| `package.json` | Minimal metadata, no scripts or dependencies |
-| `Procfile` | Heroku process definition (`web: node main.js`) |
-| `Aptfile` | Heroku apt buildpack config (installs the `yaz` system package) |
+| File            | Description                                       |
+| --------------- | ------------------------------------------------- |
+| `main.js`       | HTTP server and Z39.50 binding logic              |
+| `demo.html`     | Client-side demo page with batch ISBN lookup form |
+| `style.css`     | Stylesheet for the demo page                      |
+| `package.json`  | Minimal metadata, no scripts or dependencies      |
+| `Dockerfile`    | Docker container definition                       |
+| `.dockerignore` | Files excluded from the Docker image              |
 
 ## Installation & Running Locally
 
@@ -72,6 +72,18 @@ PORT=8080 node main.js
 ```
 
 Access the service at `http://localhost:5000/`.
+
+### Running with Docker
+
+```bash
+# Build the image
+docker build -t web-z3950 .
+
+# Run the container
+docker run -p 5000:5000 web-z3950
+```
+
+The container includes `yaz-client` so no system-level installation is needed. The server starts on port 5000 by default, configurable via the `PORT` environment variable.
 
 ## API Usage
 
@@ -131,9 +143,9 @@ This sets the server field to `carmin.sudoc.abes.fr:10646/abes-z39-public`.
 
 ## Key Z39.50 Servers
 
-| Catalog | Server Address |
-|---------|----------------|
-| Library of Congress | `lx2.loc.gov:210/LCDB` |
+| Catalog                           | Server Address                               |
+| --------------------------------- | -------------------------------------------- |
+| Library of Congress               | `lx2.loc.gov:210/LCDB`                       |
 | SUDOC (French academic libraries) | `carmin.sudoc.abes.fr:10646/abes-z39-public` |
 
 ## Credits
