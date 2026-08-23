@@ -8,6 +8,27 @@ let errorHandler = (err,response) => {
   response.write("Oops, something went wrong... "+err);
   response.end();
 }
+let allowedOrigin = (origin) => {
+  if (!origin) { return false; }
+  let url;
+  try { url = new URL(origin); } catch (e) { return false; }
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+    return true;
+  }
+  if (url.hostname === "nibroc.fr" || url.hostname.endsWith(".nibroc.fr"))
+    {
+    return true;
+  }
+  return false;
+}
+let applyCors = (req, res) => {
+  let origin = req.headers.origin;
+  if (allowedOrigin(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+  res.setHeader("Access-Control-Expose-Headers", "Void");
+}
 let getFile = (path,bin=false) => {
   return new Promise((resolve,reject) => {
     fs.readFile(path,(bin)?null:"utf8",(error,data) => {
@@ -59,6 +80,15 @@ let yaz_binding = (response,parameters) => {
   );
 }
 let server = http.createServer(async (req, res) => {
+  if (req.method === "OPTIONS") {
+    applyCors(req, res);
+    res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+  applyCors(req, res);
   let page = new URL("http://dummy.com"+req.url);
   if (page.pathname == "/demo.html") {
     res.writeHead(200, {"Content-Type": "text/html; charset=utf-8"});
