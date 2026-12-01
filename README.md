@@ -4,8 +4,6 @@ An HTTP-to-Z39.50 gateway — a minimal Node.js proof-of-concept that bridges HT
 
 A containerized Node.js service exposing Z39.50 library catalogue search through a simple HTTP API. Originally deployed on Heroku, the service was later packaged as a reproducible Docker image for portable deployment.
 
-A live demo is available at https://z3950.nibroc.fr/
-
 ## Table of Contents
 
 - [Architecture](#architecture)
